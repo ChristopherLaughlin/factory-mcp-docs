@@ -78,10 +78,11 @@ Full input/output reference for each tool is on the server's `/docs` page.
 - **Pay per call (x402):** no account or API key. Send `tools/call` without an `Authorization` header and the server
   answers **HTTP 402** with x402 v1 requirements: scheme `exact`, network `base`, asset USDC
   (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, 6 decimals), and `maxAmountRequired` in USDC units
-  (`20000` = $0.02, `30000` = $0.03, per tool call in the request). Resend with the signed payment in the `X-PAYMENT`
+  (`20000` = $0.02, `30000` = $0.03, for the one tool call in the request). Resend with the signed payment in the `X-PAYMENT`
   header (any x402 client library does this). The payment is verified before the tool runs and settled only if the
-  call succeeds; the receipt comes back in `X-PAYMENT-RESPONSE`. Send one `tools/call` per paid request (a
-  JSON-RPC batch is paid and settled as a whole).
+  call succeeds; the receipt comes back in `X-PAYMENT-RESPONSE`. Pay-per-call covers one paid `tools/call` per
+  request: a JSON-RPC batch with more than one paid call is rejected with HTTP 400 (`x402_batch_not_supported`)
+  before anything is charged. API-key requests may batch and are billed per successful call.
 - **Pro plan (API key):** flat monthly price per server, self-serve via Stripe Checkout from each server's
   `/docs#pricing` page. The key is shown once and is scoped to that server. Send it as
   `Authorization: Bearer <API_KEY>`. Fair use: up to 10,000 successful calls per calendar month (UTC) and 60 calls per
