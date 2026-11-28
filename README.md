@@ -13,7 +13,10 @@ errored calls are never billed.
 
 Transport: Streamable HTTP (stateless). `initialize` and `tools/list` are free.
 
-**Two ways to pay:** an AI agent can pay **per call in USDC on Base via [x402](https://www.x402.org)** with no
+**Try it free:** the first 5 successful tool calls per day (UTC) from each client IP are free, with no key or
+payment.
+
+**Two ways to pay after that:** an AI agent can pay **per call in USDC on Base via [x402](https://www.x402.org)** with no
 account or API key, or you can buy a **Pro API key** (flat monthly subscription via Stripe). See
 [Pricing & authentication](#pricing--authentication).
 
@@ -69,14 +72,19 @@ Full input/output reference for each tool is on the server's `/docs` page.
 
 ## Pricing & authentication
 
+Every server: the first **5 successful tool calls per day (UTC) per client IP are free** (no key, no payment).
+
 | Server | Pay per call (x402, USDC on Base) | Pro API key (Stripe) | Free tools |
 | :--- | :--- | :--- | :--- |
 | mcp-sec-edgar | $0.02 per successful call | $29/month | — |
 | mcp-us-tariff | $0.02 per successful call | $39/month | — |
 | mcp-uspto-trademark | $0.03 per successful call | $29/month | `check_trademark_conflicts` |
 
-- **Pay per call (x402):** no account or API key. Send `tools/call` without an `Authorization` header and the server
-  answers **HTTP 402** with x402 v1 requirements: scheme `exact`, network `base`, asset USDC
+- **Free try:** send `tools/call` with no `Authorization` or `X-PAYMENT` header. The first 5 successful calls per
+  day (UTC) from your IP address are free (IPv6 is counted per /64); the `X-Free-Calls-Remaining` response header shows
+  what's left. Calls that return an error don't use the allowance. One paid tool call per request.
+- **Pay per call (x402):** no account or API key. Once the free calls are used, send `tools/call` without an
+  `Authorization` header and the server answers **HTTP 402** with x402 v1 requirements: scheme `exact`, network `base`, asset USDC
   (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, 6 decimals), and `maxAmountRequired` in USDC units
   (`20000` = $0.02, `30000` = $0.03, for the one tool call in the request). Resend with the signed payment in the `X-PAYMENT`
   header (any x402 client library does this). The payment is verified before the tool runs and settled only if the
